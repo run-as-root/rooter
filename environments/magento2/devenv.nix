@@ -102,7 +102,7 @@ in {
         package = pkgs.mariadb_114;
         settings = {
             mysqld = {
-                port = config.env.DEVENV_DB_PORT;
+                port = lib.strings.toInt ( config.env.DEVENV_DB_PORT );
                 innodb_buffer_pool_size = "2G";
                 table_open_cache = "2048";
                 sort_buffer_size = "8M";
