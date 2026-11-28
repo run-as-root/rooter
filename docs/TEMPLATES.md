@@ -18,6 +18,13 @@ The database server is selected with `services.mysql.package` in `devenv.nix`, e
 The templates only set MariaDB-only options (`query_cache_*`) when a MariaDB package is used. The magento2, magento1 and
 laravel templates also disable binary logging (`skip-log-bin`), which MySQL 8.x enables by default.
 
+The magento2 template defaults to MariaDB 11.4, which Magento supports from 2.4.8 on (as MySQL 8.4).
+`mariadb_106` and `mysql80`, needed for Magento 2.4.7 and older, have been removed from nixpkgs after reaching end of
+life. Take them from an older nixpkgs as described in [Pick packages from stable](#pick-packages-from-stable), e.g.
+`github:NixOS/nixpkgs/nixos-25.11` with `package = pkgs-stable.mariadb_106;`. See the
+[Adobe Commerce system requirements](https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements)
+for the database versions each Magento release supports.
+
 Importing a database created on MySQL 8.0 or MariaDB into MySQL 8.4 can fail on foreign keys that reference non-unique
 keys. In that case add `restrict_fk_on_non_standard_key = "OFF";` to `settings.mysqld` (MySQL 8.4 only).
 

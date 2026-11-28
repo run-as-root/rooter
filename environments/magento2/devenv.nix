@@ -95,9 +95,11 @@ in {
     };
 
     # DATABASE
+    # MariaDB 11.4 needs Magento >= 2.4.8, for MySQL or older Magento versions see
+    # https://github.com/run-as-root/rooter/blob/main/docs/TEMPLATES.md#database-mariadb-or-mysql
     services.mysql = {
         enable = true;
-        package = pkgs.mariadb_106;
+        package = pkgs.mariadb_114;
         settings = {
             mysqld = {
                 port = config.env.DEVENV_DB_PORT;
