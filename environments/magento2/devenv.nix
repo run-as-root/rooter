@@ -7,8 +7,8 @@ let
         sha256 = "1lmibmdlk2rsrf4zr7xk4yi5rhlmmi8f2g8h2izb8x4sik600dbx";
     };
     magerun2Phar = builtins.fetchurl{
-        url = "https://github.com/netz98/n98-magerun2/releases/download/7.5.0/n98-magerun2.phar";
-        sha256 = "0xcc7hag2wbr41ikk21ayqwc1jfpn4mz5z72w5ba9zqz8pa7q9q3";
+        url = "https://github.com/netz98/n98-magerun2/releases/download/10.1.0/n98-magerun2.phar";
+        sha256 = "0w727x0s7x7bjwsnmjkb2ymyrya3rx20bm6vw6jsbdis5wqk3jbn";
     };
 in {
     dotenv.enable = true;
@@ -41,7 +41,7 @@ in {
     ];
 
     scripts.composer2.exec = ''php ${composerPhar} $@''; # Composer 2.2.x required by Magento2 <=2.4.6
-    scripts.magerun2.exec = ''php ${magerun2Phar} $@''; # magerun2 without hardlock to php8.2
+    scripts.magerun2.exec = ''php ${magerun2Phar} $@''; # phar runs with the project's PHP (pkgs.n98-magerun2 brings its own), needs PHP >= 8.2
 
     # process-compose
     process.manager.implementation="process-compose";
