@@ -2,6 +2,8 @@
 
 let
     rooterBin = if builtins.getEnv "ROOTER_BIN" != "" then builtins.getEnv "ROOTER_BIN" else "rooter";
+    # same check as devenv's mysql module; MySQL refuses to start with MariaDB-only options
+    isMariaDB = lib.getName config.services.mysql.package == lib.getName pkgs.mariadb;
 in {
     dotenv.enable = true;
 
@@ -88,6 +90,11 @@ in {
                 table_open_cache = "2048";
                 sort_buffer_size = "8M";
                 join_buffer_size = "8M";
+                # MySQL 8.x writes binary logs by default (MariaDB doesn't): not needed locally,
+                # and they make CREATE TRIGGER fail for the app user with error 1419
+                skip-log-bin = true;
+            } // lib.optionalAttrs isMariaDB {
+                # the query cache was removed in MySQL 8.0
                 query_cache_size = "256M";
                 query_cache_limit = "2M";
             };
