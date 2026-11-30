@@ -94,7 +94,7 @@ in {
         package = pkgs.mariadb_106;
         settings = {
             mysqld = {
-                port = config.env.DEVENV_DB_PORT;
+                port = lib.strings.toInt ( config.env.DEVENV_DB_PORT );
                 log_bin_trust_function_creators = 1;
             };
         };

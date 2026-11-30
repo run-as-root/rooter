@@ -12,6 +12,42 @@
     };
 ```
 
+## Database: MariaDB or MySQL
+
+The database server is selected with `services.mysql.package` in `devenv.nix`, e.g. `pkgs.mariadb_114` or `pkgs.mysql84`.
+The templates only set MariaDB-only options (`query_cache_*`) when a MariaDB package is used. The magento2, magento1 and
+laravel templates also disable binary logging (`skip-log-bin`), which MySQL 8.x enables by default.
+
+The magento2 template defaults to MariaDB 11.4, which Magento supports from 2.4.8 on (as MySQL 8.4).
+`mariadb_106` and `mysql80`, needed for Magento 2.4.7 and older, have been removed from nixpkgs after reaching end of
+life. Take them from an older nixpkgs as described in [Pick packages from stable](#pick-packages-from-stable), e.g.
+`github:NixOS/nixpkgs/nixos-25.11` with `package = pkgs-stable.mariadb_106;`. See the
+[Adobe Commerce system requirements](https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements)
+for the database versions each Magento release supports.
+
+Importing a database created on MySQL 8.0 or MariaDB into MySQL 8.4 can fail on foreign keys that reference non-unique
+keys. In that case add `restrict_fk_on_non_standard_key = "OFF";` to `settings.mysqld` (MySQL 8.4 only).
+
+### Switching the database engine or version
+
+The data directory `.devenv/state/mysql` is only initialised on the first start. MySQL can't open a data directory
+created by MariaDB (and vice versa), and a failed first start leaves a half-initialised one behind.
+Typical errors are `Table 'mysql.plugin' doesn't exist` and `Data Dictionary initialization failed`.
+
+1. Dump the database if you still need it: `rooter mysql:dump`
+2. Stop the environment: `rooter stop`
+3. Change `services.mysql.package` in `devenv.nix`. Environments created from older templates also need
+   `query_cache_size` and `query_cache_limit` removed before switching to MySQL.
+4. Remove the old data directory: `rm -rf .devenv/state/mysql`
+5. Start the environment: `rooter start` (the database and user are created again)
+6. Import the dump: `rooter mysql:import dump-<timestamp>.sql`
+
+Dumps don't always move cleanly between the engines, e.g. MariaDB 11.x collations like `utf8mb4_uca1400_ai_ci` don't
+exist in MySQL.
+
+A MariaDB upgrade to a newer major version (e.g. 10.6 to 11.4) can keep the data directory: change the package, start
+the environment and run `mariadb-upgrade -u root` once.
+
 ## Pick packages from stable
 
 Sometimes you need a package in a version which is not present in the current packages list but in an older version of
