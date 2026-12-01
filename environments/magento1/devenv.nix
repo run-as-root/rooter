@@ -82,7 +82,7 @@ in {
     # DATABASE
     services.mysql = {
         enable = true;
-        package = pkgs.mariadb_106;
+        package = pkgs.mariadb_114;
         settings = {
             mysqld = {
                 port = lib.strings.toInt ( config.env.DEVENV_DB_PORT );
