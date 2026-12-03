@@ -50,7 +50,7 @@
           inherit (pkgs) stdenv lib;
           rooterPhar = builtins.fetchurl {
             url = "https://github.com/run-as-root/rooter/releases/download/${rooterVersion}/rooter.phar";
-            sha256 = "1dyp5gviprj4p7p2pfxvqkj3xnaxlj9ppcbnvbyy2zdmdd7jb6v1";
+            sha256 = "0hsmhas9k92nk252gsjdbkbkh9pr6njic7nfp62kvcv8r6isvarl";
           };
         in
           pkgs.writeScriptBin "rooter" ''
